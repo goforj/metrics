@@ -28,9 +28,8 @@
 </p>
 <!-- goforj:navigation:end -->
 
-`github.com/goforj/metrics` is a small, dependency-free metrics library for GoForj and other Go applications. It provides explicit registries, counters, gauges, fixed-bucket histograms, detached snapshots, and Prometheus text exposition.
-
-The library is deliberately narrow: applications own their registry, registration happens during startup, and metric updates stay inexpensive on hot paths.
+Track request counts, queue depth, and latency. Register metrics once at startup,
+update them in handlers or workers, and expose them to Prometheus.
 
 ## Installation
 
@@ -53,6 +52,7 @@ import (
 	"github.com/goforj/metrics"
 )
 
+// main serves the application and its metrics.
 func main() {
 	// Own the registry explicitly so tests and multiple applications do not share metric state.
 	registry := metrics.NewRegistry()
@@ -67,8 +67,10 @@ func main() {
 		Help: "HTTP request duration.",
 	}, metrics.DefaultDurationBounds())
 
-	http.Handle("/metrics", metrics.Handler(registry))
-	http.HandleFunc("/hello", func(response http.ResponseWriter, _ *http.Request) {
+	// Keep application traffic and metrics on the same HTTP server.
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", metrics.Handler(registry))
+	mux.HandleFunc("/hello", func(response http.ResponseWriter, _ *http.Request) {
 		start := time.Now()
 		// A deferred observation records latency on every return path through the handler.
 		defer latency.ObserveSince(start)
@@ -77,7 +79,7 @@ func main() {
 		_, _ = response.Write([]byte("hello"))
 	})
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }
 ```
 
