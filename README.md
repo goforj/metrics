@@ -28,9 +28,8 @@
 </p>
 <!-- goforj:navigation:end -->
 
-`github.com/goforj/metrics` is a small, dependency-free metrics library for GoForj and other Go applications. It provides explicit registries, counters, gauges, fixed-bucket histograms, detached snapshots, and Prometheus text exposition.
-
-The library is deliberately narrow: applications own their registry, registration happens during startup, and metric updates stay inexpensive on hot paths.
+Track request counts, queue depth, and latency. Register metrics once at startup,
+update them in handlers or workers, and expose them to Prometheus.
 
 ## Installation
 
