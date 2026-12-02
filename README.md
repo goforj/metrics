@@ -15,6 +15,13 @@
   <a href="https://codecov.io/gh/goforj/metrics"><img src="https://codecov.io/gh/goforj/metrics/graph/badge.svg" alt="Coverage"></a>
 </p>
 
+<!-- goforj:release-badges:start -->
+<p align="center">
+  <a href="https://github.com/goforj/metrics/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fmetrics%2Frelease-badges%2Frelease.json&amp;query=%24.count&amp;label=releases&amp;color=blue" alt="Published GitHub release count"></a>
+  <a href="https://github.com/goforj/metrics/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fmetrics%2Frelease-badges%2Frelease.json&amp;query=%24.display&amp;label=latest&amp;color=blue" alt="Latest published release or module tag"></a>
+</p>
+<!-- goforj:release-badges:end -->
+
 `github.com/goforj/metrics` is a small, dependency-free metrics library for GoForj and other Go applications. It provides explicit registries, counters, gauges, fixed-bucket histograms, detached snapshots, and Prometheus text exposition.
 
 The library is deliberately narrow: applications own their registry, registration happens during startup, and metric updates stay inexpensive on hot paths.
