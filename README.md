@@ -55,11 +55,6 @@ import (
 
 // main serves the application and its metrics.
 func main() {
-	log.Fatal(http.ListenAndServe(":8080", routes()))
-}
-
-// routes owns the registry and the endpoints that record and expose its metrics.
-func routes() http.Handler {
 	// Own the registry explicitly so tests and multiple applications do not share metric state.
 	registry := metrics.NewRegistry()
 
@@ -85,7 +80,7 @@ func routes() http.Handler {
 		_, _ = response.Write([]byte("hello"))
 	})
 
-	return mux
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }
 ```
 
