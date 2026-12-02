@@ -1,6 +1,6 @@
 {
-  "count": 0,
+  "count": 2,
   "version": "v0.2.0",
-  "kind": "tag",
-  "display": "v0.2.0 (tag)"
+  "kind": "release",
+  "display": "v0.2.0"
 }
