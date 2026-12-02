@@ -19,6 +19,15 @@
 <!-- goforj:release-badges:end -->
 </p>
 
+<!-- goforj:navigation:start -->
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#metric-types">Metric Types</a> ·
+  <a href="#labels-and-cardinality">Labels</a> ·
+  <a href="#snapshots-and-exposition">Exposition</a>
+</p>
+<!-- goforj:navigation:end -->
+
 `github.com/goforj/metrics` is a small, dependency-free metrics library for GoForj and other Go applications. It provides explicit registries, counters, gauges, fixed-bucket histograms, detached snapshots, and Prometheus text exposition.
 
 The library is deliberately narrow: applications own their registry, registration happens during startup, and metric updates stay inexpensive on hot paths.
