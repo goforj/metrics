@@ -53,7 +53,13 @@ import (
 	"github.com/goforj/metrics"
 )
 
+// main serves the application and its metrics.
 func main() {
+	log.Fatal(http.ListenAndServe(":8080", routes()))
+}
+
+// routes owns the registry and the endpoints that record and expose its metrics.
+func routes() http.Handler {
 	// Own the registry explicitly so tests and multiple applications do not share metric state.
 	registry := metrics.NewRegistry()
 
@@ -67,8 +73,10 @@ func main() {
 		Help: "HTTP request duration.",
 	}, metrics.DefaultDurationBounds())
 
-	http.Handle("/metrics", metrics.Handler(registry))
-	http.HandleFunc("/hello", func(response http.ResponseWriter, _ *http.Request) {
+	// Keep application traffic and metrics on the same HTTP server.
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", metrics.Handler(registry))
+	mux.HandleFunc("/hello", func(response http.ResponseWriter, _ *http.Request) {
 		start := time.Now()
 		// A deferred observation records latency on every return path through the handler.
 		defer latency.ObserveSince(start)
@@ -77,7 +85,7 @@ func main() {
 		_, _ = response.Write([]byte("hello"))
 	})
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	return mux
 }
 ```
 
