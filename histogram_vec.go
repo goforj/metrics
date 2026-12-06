@@ -88,10 +88,11 @@ func (v *HistogramVec) WithLabelValues(values ...string) *Histogram {
 	if len(values) != len(v.labelKeys) {
 		panic("metrics: label value count mismatch")
 	}
-	key := labelsKey(values)
+	var scratch [labelKeyBufferSize]byte
+	key := appendLabelsKey(scratch[:0], values)
 
 	v.mu.RLock()
-	metric := v.metrics[key]
+	metric := v.metrics[string(key)]
 	v.mu.RUnlock()
 	if metric != nil {
 		return metric
@@ -99,7 +100,7 @@ func (v *HistogramVec) WithLabelValues(values ...string) *Histogram {
 	if err := validateLabelValues(values); err != nil {
 		panic(err)
 	}
-	return v.loadOrCreate(key, values)
+	return v.loadOrCreate(string(key), values)
 }
 
 // loadOrCreate serializes the first child creation and lets concurrent losers reuse its result.

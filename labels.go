@@ -1,8 +1,8 @@
 package metrics
 
 import (
+	"encoding/binary"
 	"fmt"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -105,16 +105,22 @@ func makeLabels(keys, values []string) []Label {
 	return labels
 }
 
-// labelsKey builds an unambiguous map key without constraining label contents.
+// labelKeyBufferSize holds typical label tuples on the stack. Longer tuples can grow normally.
+const labelKeyBufferSize = 128
+
+// labelsKey builds an owned key for callers that retain it.
 func labelsKey(values []string) string {
-	var b strings.Builder
+	var scratch [labelKeyBufferSize]byte
+	return string(appendLabelsKey(scratch[:0], values))
+}
+
+// appendLabelsKey uses length prefixes to keep arbitrary label values unambiguous.
+func appendLabelsKey(dst []byte, values []string) []byte {
 	for _, value := range values {
-		b.WriteString(strconv.Itoa(len(value)))
-		b.WriteByte(':')
-		b.WriteString(value)
-		b.WriteByte('|')
+		dst = binary.AppendUvarint(dst, uint64(len(value)))
+		dst = append(dst, value...)
 	}
-	return b.String()
+	return dst
 }
 
 // compareLabels provides deterministic snapshot ordering for labeled metric children.
