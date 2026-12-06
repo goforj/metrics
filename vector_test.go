@@ -102,6 +102,39 @@ func TestGaugeVecRegistrationAndEncoding(t *testing.T) {
 	}
 }
 
+// TestVectorLabelKeysPreserveValueBoundaries verifies that the scratch buffer does not constrain label identity.
+func TestVectorLabelKeysPreserveValueBoundaries(t *testing.T) {
+	registry := NewRegistry()
+	counter := registry.MustCounterVec(Descriptor{Name: "vector.values", Help: "Vector values."}, []string{"first", "second"})
+	long := strings.Repeat("界", labelKeyBufferSize)
+	values := [][2]string{{"a", "bc"}, {"ab", "c"}, {"", "a|:\x00"}, {"a|:\x00", ""}, {long, ""}, {"", long}}
+	for index, labels := range values {
+		counter.WithLabelValues(labels[:]...).Add(uint64(index + 1))
+	}
+	for index, labels := range values {
+		if got := counter.WithLabelValues(labels[:]...).Value(); got != uint64(index+1) {
+			t.Fatalf("series %d has value %d, want %d", index, got, index+1)
+		}
+	}
+}
+
+// TestWarmVectorLookupsDoNotAllocate guards the repeated label lookup cost for the three metric kinds.
+func TestWarmVectorLookupsDoNotAllocate(t *testing.T) {
+	registry := NewRegistry()
+	keys := []string{"method", "route", "status"}
+	values := []string{"GET", "/users/:id", "200"}
+	counter := registry.MustCounterVec(Descriptor{Name: "vector.counter", Help: "Vector counter."}, keys)
+	gauge := registry.MustGaugeVec(Descriptor{Name: "vector.gauge", Help: "Vector gauge."}, keys)
+	histogram := registry.MustHistogramVec(Descriptor{Name: "vector.histogram", Help: "Vector histogram."}, keys, []int64{1})
+	if got := testing.AllocsPerRun(100, func() {
+		counter.WithLabelValues(values...)
+		gauge.WithLabelValues(values...)
+		histogram.WithLabelValues(values...)
+	}); got != 0 {
+		t.Fatalf("warm vector lookups allocated %g times per run", got)
+	}
+}
+
 // TestVectorRegistrationRejectsConflicts verifies vector schemas participate in exact registration identity.
 func TestVectorRegistrationRejectsConflicts(t *testing.T) {
 	reg := NewRegistry()
