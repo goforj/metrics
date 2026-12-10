@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"time"
 
-	"github.com/goforj/metrics"
+	"goforj.dev/metrics"
 )
 
 // ExampleRegistry shows scalar metric registration and updates.

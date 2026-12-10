@@ -1,3 +1,3 @@
-module github.com/goforj/metrics/docs
+module goforj.dev/metrics/docs
 
 go 1.24.0
