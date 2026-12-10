@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/goforj/metrics"><img src="https://pkg.go.dev/badge/github.com/goforj/metrics.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/goforj.dev/metrics"><img src="https://pkg.go.dev/badge/goforj.dev/metrics.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/goforj/metrics/actions"><img src="https://github.com/goforj/metrics/actions/workflows/test.yml/badge.svg" alt="Go Test"></a>
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.24%2B-blue?logo=go" alt="Go 1.24 or newer"></a>
@@ -36,7 +36,7 @@ update them in handlers or workers, and expose them to Prometheus.
 Requires Go 1.24 or newer.
 
 ```sh
-go get github.com/goforj/metrics
+go get goforj.dev/metrics
 ```
 
 ## Quick start
@@ -49,7 +49,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/goforj/metrics"
+	"goforj.dev/metrics"
 )
 
 // main serves the application and its metrics.
