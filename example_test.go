@@ -1,10 +1,10 @@
 package metrics_test
 
 import (
-	"bytes"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"time"
 
 	"goforj.dev/metrics"
@@ -41,11 +41,9 @@ func ExampleCounterVec() {
 
 	requests.WithLabelValues("GET", "200").Add(2)
 
-	var output bytes.Buffer
-	if err := metrics.EncodePrometheus(&output, registry.Snapshot()); err != nil {
-		panic(err)
+	if err := metrics.EncodePrometheus(os.Stdout, registry.Snapshot()); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 	}
-	fmt.Print(output.String())
 	// Output:
 	// # HELP http_requests_total HTTP requests served.
 	// # TYPE http_requests_total counter
@@ -62,11 +60,9 @@ func ExampleRegistry_MustDurationHistogram() {
 
 	duration.ObserveDuration(75 * time.Millisecond)
 
-	var output bytes.Buffer
-	if err := metrics.EncodePrometheus(&output, registry.Snapshot()); err != nil {
-		panic(err)
+	if err := metrics.EncodePrometheus(os.Stdout, registry.Snapshot()); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 	}
-	fmt.Print(output.String())
 	// Output:
 	// # HELP worker_job_duration_seconds Worker job duration.
 	// # TYPE worker_job_duration_seconds histogram
