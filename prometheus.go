@@ -225,7 +225,17 @@ func formatBound(v int64, unit Unit) string {
 	if v < 0 {
 		sign, seconds, nanos = "-", -seconds, -nanos
 	}
-	return strings.TrimRight(fmt.Sprintf("%s%d.%09d", sign, seconds, nanos), "0")
+	var buf [24]byte
+	b := append(buf[:0], sign...)
+	b = strconv.AppendInt(b, seconds, 10)
+	// The leading 1 pads the fraction to nine digits, then becomes the point.
+	start := len(b)
+	b = strconv.AppendInt(b, 1_000_000_000+nanos, 10)
+	b[start] = '.'
+	for b[len(b)-1] == '0' {
+		b = b[:len(b)-1]
+	}
+	return string(b)
 }
 
 // formatSum scales stored nanoseconds to seconds while retaining float64 range.
