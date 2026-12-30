@@ -212,10 +212,30 @@ func escapeLabelValue(value string) string {
 
 // formatBound scales stored nanoseconds to seconds for duration histograms.
 func formatBound(v int64, unit Unit) string {
-	if unit == UnitSeconds {
-		return strconv.FormatFloat(float64(v)/1e9, 'f', -1, 64)
+	if unit != UnitSeconds {
+		return strconv.FormatInt(v, 10)
 	}
-	return strconv.FormatInt(v, 10)
+	// Adjacent nanoseconds can round to the same float64 and duplicate
+	// a bucket series. Split first so even MinInt64 can be formatted.
+	seconds, nanos := v/1e9, v%1e9
+	if nanos == 0 {
+		return strconv.FormatInt(seconds, 10)
+	}
+	sign := ""
+	if v < 0 {
+		sign, seconds, nanos = "-", -seconds, -nanos
+	}
+	var buf [24]byte
+	b := append(buf[:0], sign...)
+	b = strconv.AppendInt(b, seconds, 10)
+	// The leading 1 pads the fraction to nine digits, then becomes the point.
+	start := len(b)
+	b = strconv.AppendInt(b, 1_000_000_000+nanos, 10)
+	b[start] = '.'
+	for b[len(b)-1] == '0' {
+		b = b[:len(b)-1]
+	}
+	return string(b)
 }
 
 // formatSum scales stored nanoseconds to seconds while retaining float64 range.

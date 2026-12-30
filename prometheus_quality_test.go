@@ -230,3 +230,29 @@ func (w *failAfterWriter) Write(value []byte) (int, error) {
 	w.remaining--
 	return len(value), nil
 }
+
+// TestDurationBucketLabelsPreserveNanoseconds checks that distinct bounds produce distinct series.
+func TestDurationBucketLabelsPreserveNanoseconds(t *testing.T) {
+	reg := NewRegistry()
+	bounds := []time.Duration{math.MinInt64, -1, 0, 1 << 53, 1<<53 + 1, math.MaxInt64}
+	hist := reg.MustDurationHistogram(Descriptor{Name: "age", Help: "Age."}, bounds)
+	for _, bound := range bounds {
+		hist.ObserveDuration(bound)
+	}
+	var out bytes.Buffer
+	if err := EncodePrometheus(&out, reg.Snapshot()); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`age_seconds_bucket{le="-9223372036.854775808"} 1`,
+		`age_seconds_bucket{le="-0.000000001"} 2`,
+		`age_seconds_bucket{le="0"} 3`,
+		`age_seconds_bucket{le="9007199.254740992"} 4`,
+		`age_seconds_bucket{le="9007199.254740993"} 5`,
+		`age_seconds_bucket{le="9223372036.854775807"} 6`,
+	} {
+		if !strings.Contains(out.String(), want+"\n") {
+			t.Fatalf("missing %s in:\n%s", want, out.String())
+		}
+	}
+}
